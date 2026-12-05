@@ -72,6 +72,25 @@ public class KapreTree : MonoBehaviour
         AddBox("CrownLow",  new Vector3(0f, h - 1f, 0f),     new Vector3(s, 4f, s * 0.8f),       crownMat, solid: false);
         AddBox("CrownWide", new Vector3(1.5f, h + 1f, -1f),  new Vector3(s * 0.7f, 3.5f, s),     crownMat, solid: false);
         AddBox("CrownTop",  new Vector3(-1f, h + 3.5f, 1f),  new Vector3(s * 0.5f, 4f, s * 0.5f), crownMat, solid: false);
+
+        AddShadeVolume(h, s);
+    }
+
+    // Shade covers the ground under the whole crown, from the soil up past the top of the crown.
+    private void AddShadeVolume(float h, float s)
+    {
+        float top = h + 6f;
+
+        GameObject shade = new GameObject("CanopyShade");
+        shade.hideFlags = HideFlags.DontSave;
+        shade.transform.SetParent(transform, false);
+        shade.transform.localPosition = Vector3.zero;
+
+        BoxCollider box = shade.AddComponent<BoxCollider>();
+        box.center = new Vector3(0f, top * 0.5f, 0f);
+        box.size = new Vector3(s, top, s);
+
+        shade.AddComponent<ShadeZone>();
     }
 
     private void AddBox(string boxName, Vector3 localCentre, Vector3 size, Material mat, bool solid)
