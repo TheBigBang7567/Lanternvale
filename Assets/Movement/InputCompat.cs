@@ -143,8 +143,11 @@ public static class InputCompat
     public static bool ClickPressed()  => PressedThisFrame(Action.LeftClick);
     public static bool EscapePressed() => PressedThisFrame(Action.Escape);
 
+    /// <summary>L opens and closes the discovery log.</summary>
+    public static bool LogPressed() => PressedThisFrame(Action.Log);
+
     private enum Modifier { Shift, Alt, Ctrl, Space, RightMouse, Pet }
-    private enum Action { Jump, LeftClick, Escape, Pet, Lock, Dodge }
+    private enum Action { Jump, LeftClick, Escape, Pet, Lock, Dodge, Log }
 
     private static bool ModifierHeld(string legacyName, Modifier mod)
     {
@@ -190,6 +193,7 @@ public static class InputCompat
         {
             case Action.Jump:      return kb != null && kb.spaceKey.wasPressedThisFrame;
             case Action.Escape:    return kb != null && kb.escapeKey.wasPressedThisFrame;
+            case Action.Log:       return kb != null && kb.lKey.wasPressedThisFrame;
             case Action.LeftClick: return ms != null && ms.leftButton.wasPressedThisFrame;
             case Action.Pet:       return kb != null && kb.qKey.wasPressedThisFrame;
             case Action.Lock:      return kb != null && kb.tabKey.wasPressedThisFrame;
@@ -201,6 +205,7 @@ public static class InputCompat
         {
             case Action.Jump:      return Input.GetKeyDown(KeyCode.Space);
             case Action.Escape:    return Input.GetKeyDown(KeyCode.Escape);
+            case Action.Log:       return Input.GetKeyDown(KeyCode.L);
             case Action.LeftClick: return Input.GetMouseButtonDown(0);
             case Action.Pet:       return Input.GetKeyDown(KeyCode.Q);
             case Action.Lock:      return Input.GetKeyDown(KeyCode.Tab);
