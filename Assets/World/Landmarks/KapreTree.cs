@@ -43,9 +43,49 @@ public class KapreTree : MonoBehaviour
         Build();
     }
 
+    private void Start()
+    {
+        // Start runs after every Awake, so the terrain has been shaped by then.
+        PlantOnGround();
+    }
+
     private void OnDestroy()
     {
         ClearMaterials();
+    }
+
+    /// <summary>
+    /// Moves the tree down onto the ground under it, so it never floats or sinks.
+    /// Ignores the tree's own colliders, so the trunk is not mistaken for the ground.
+    /// </summary>
+    private void PlantOnGround()
+    {
+        Vector3 top = transform.position + Vector3.up * 200f;
+        RaycastHit[] hits = Physics.RaycastAll(top, Vector3.down, 400f, ~0, QueryTriggerInteraction.Ignore);
+
+        float nearest = float.MaxValue;
+        float groundY = 0f;
+        bool found = false;
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (hit.collider.transform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            if (hit.distance < nearest)
+            {
+                nearest = hit.distance;
+                groundY = hit.point.y;
+                found = true;
+            }
+        }
+
+        if (found)
+        {
+            transform.position = new Vector3(transform.position.x, groundY, transform.position.z);
+        }
     }
 
     /// <summary>Removes the old boxes and builds the tree again from the current sizes.</summary>
