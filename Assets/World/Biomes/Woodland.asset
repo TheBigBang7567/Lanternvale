@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44a66021f6ae405e8d47ee2f726b59c0, type: 3}
+  m_Name: Woodland
+  m_EditorClassIdentifier: 
+  displayName: Woodland
+  humidity: 0.5
+  spreadSpeed: 1
+  selfExtinguishes: 0
+  hazeDensity: 0.02
+  ambientTint: {r: 0.110, g: 0.133, b: 0.188, a: 1}
+  sunlightMultiplier: 0.4
+  groundColor: {r: 0.180, g: 0.169, b: 0.141, a: 1}
+  terrainRoughness: 1.5
