@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 /// <summary>
 /// Third-person orbit camera, tunable from "cinematic and floaty" to "Minecraft-locked".
@@ -435,7 +436,13 @@ public class ThirdPersonCamera : MonoBehaviour
     private void HandleCursorInput()
     {
         if (InputCompat.EscapePressed()) ReleaseCursor();
-        if (clickToRecapture && InputCompat.ClickPressed()) GrabCursor();
+        // A click on a menu button must not grab the cursor away from the menu.
+        if (clickToRecapture && InputCompat.ClickPressed() && !IsPointerOverUI()) GrabCursor();
+    }
+
+    private static bool IsPointerOverUI()
+    {
+        return EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
     }
 
     private void SmoothLook()
