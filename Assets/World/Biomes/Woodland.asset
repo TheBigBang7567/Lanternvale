@@ -17,7 +17,14 @@ MonoBehaviour:
   spreadSpeed: 1
   selfExtinguishes: 0
   hazeDensity: 0.02
-  ambientTint: {r: 0.110, g: 0.133, b: 0.188, a: 1}
+  ambientTint: {r: 0.130, g: 0.120, b: 0.110, a: 1}
   sunlightMultiplier: 0.4
-  groundColor: {r: 0.180, g: 0.169, b: 0.141, a: 1}
-  terrainRoughness: 1.5
+  groundColor: {r: 0.235, g: 0.200, b: 0.160, a: 1}
+  terrainRoughness: 4
+  mossColour: {r: 0.190, g: 0.250, b: 0.150, a: 1}
+  mossCoverage: 0.3
+  mossScale: 0.04
+  meadowColour: {r: 0.290, g: 0.320, b: 0.200, a: 1}
+  meadowStart: 0.665
+  meadowBlend: 0.03
+  meadowRoughness: 1

@@ -32,9 +32,32 @@ public class BiomeDefinition : ScriptableObject
     public float sunlightMultiplier = 1f;
 
     [Header("Ground")]
-    [Tooltip("One flat colour for the ground. No textures (art lock).")]
+    [Tooltip("The base soil colour. One flat colour, no textures (art lock).")]
     public Color groundColor = Color.gray;
 
     [Tooltip("Height variation in metres. 0 = flat.")]
     public float terrainRoughness = 0f;
+
+    [Header("Moss")]
+    [Tooltip("The moss colour, painted in patches over the soil. One flat colour.")]
+    public Color mossColour = new Color(0.19f, 0.25f, 0.15f);
+
+    [Tooltip("Share of the ground covered by moss. 0 = none, 1 = all.")]
+    [Range(0f, 1f)] public float mossCoverage = 0.3f;
+
+    [Tooltip("Size of the moss patches. Smaller = bigger patches.")]
+    public float mossScale = 0.04f;
+
+    [Header("Meadow (open ground, east side)")]
+    [Tooltip("The meadow grass colour. One flat colour, no textures.")]
+    public Color meadowColour = new Color(0.29f, 0.32f, 0.20f);
+
+    [Tooltip("Where the meadow starts, as a share of the terrain width from the west. 0.665 = 133 m on a 200 m map.")]
+    [Range(0f, 1f)] public float meadowStart = 0.665f;
+
+    [Tooltip("Width of the soft edge between forest and meadow, as a share of the terrain width.")]
+    [Range(0f, 0.2f)] public float meadowBlend = 0.03f;
+
+    [Tooltip("Height variation in the meadow, in metres. Gentler than the forest.")]
+    public float meadowRoughness = 1f;
 }
