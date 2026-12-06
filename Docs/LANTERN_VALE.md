@@ -4,9 +4,9 @@
 > `LANTERN_TREE_AND_PLAYER.md`, `PILLARS.md`, and `LANTERN_VALE_MASTER_PROMPT.md`.
 > Those files remain for background detail; **this document wins any conflict.**
 
-**Version:** 2.4 — Woodland flora decided (species, density, seed); Woodland map layout and environment build steps added; combat rules from the ideas log (IDEA-001 to 012); oil removed; night and weather are consequences, never counted
+**Version:** 2.5 — Ability system live: `SlotState`/`AbilitySlot` framework, `PlayerAbilities` (Strike 1/2 + Restore, hard-coded), the 8-slot ability bar UI, and the Bungisngis suppression zone. Build steps 4–7 complete. Doc reconciled to actual code state.
 **Engine:** Unity 6.6 (6000.6.12f1) · C# · URP
-**Status:** Single-player vertical slice in progress. 10 scripts compiling.
+**Status:** Single-player vertical slice in progress. 16 scripts compiling. Steps 0, 1, 4, 5, 6, 7, E1, 9b done. The game now has a playable combat loop.
 
 ---
 
@@ -806,26 +806,31 @@ region, find-only.
 
 ## 17. Current state
 
-**Working, compiling, 10 scripts:**
+**Working, compiling. 16 scripts (12 gameplay + 4 UI/editor support):**
 
-| Script | Lines | Job |
-|---|---|---|
-| `InputCompat.cs` | 200 | Dual-backend input (old, new, or both) — zero config |
-| `PlayerFacing.cs` | 301 | Movement, jump, crouch, `Face Camera Yaw` toggle |
-| `ThirdPersonCamera.cs` | 629 | Orbit camera, stiffness dial, collision, diagnostics |
-| `Health.cs` | 75 | Shared health + **teams** |
-| `PetFollower.cs` | 415 | Follow, guard, fight, down, revive |
-| `TrainingDummy.cs` | 137 | Red cube enemy for testing |
-| `DayNightCycle.cs` | 263 | Sun, ambient, fog, phases, `IsDaylight` API |
-| `DebugHud.cs` | 49 | On-screen readout |
-| `SetupChecker.cs` | 122 | Names the misconfiguration |
-| `Editor/StarterSetup.cs` | 311 | `Game → 1. Build Starter Scene` |
+| Script | Job |
+|---|---|
+| `InputCompat.cs` | Dual-backend input (old, new, or both) — zero config. Ability keys added. |
+| `PlayerFacing.cs` | Movement, jump, crouch, `Face Camera Yaw` toggle |
+| `ThirdPersonCamera.cs` | Orbit camera, stiffness dial, collision, lock-on framing, diagnostics |
+| `PlayerCombat.cs` | Lock-on + dodge (the two pieces that define combat feel, §14.9) |
+| `Lantern.cs` | Lantern on the player: point light + box mesh + **interference state display (§13)** |
+| `Health.cs` | Shared health + **teams** |
+| `AbilitySlot.cs` | **The slot framework: `SlotState`, `AbilityKind`, the per-slot timers (§8).** |
+| `PlayerAbilities.cs` | **The 8 ability slots, cooldowns, the hard-coded abilities, and the interference API (§8, §11).** |
+| `BiomeDefinition.cs` | One biome as data (§20.1) — fire, light, ground, roster fields |
+| `ShadeZone.cs` | Canopy shade volume (§4, §20.2) |
+| `KapreTree.cs` | Kapre's tree landmark, built from boxes (§20.2) |
+| `WoodlandGround.cs` | Terrain heights, ground colours, fog from `BiomeDefinition` |
+| `BungisngisZone.cs` | **The Bungisngis suppression zone — the first real boss mechanic (§9.2, step 7).** |
+| `TrainingDummy.cs` | **Red cube enemy for testing combat (step 4).** |
+| `DiscoveryLogMenu.cs` | Discovery log UI shell (§9.5) |
+| `AbilityBarUI.cs` | **The 8-slot ability bar reading `SlotState` (§8, step 6).** |
+| `Editor/WoodlandSceneSetup.cs` | `Lanternvale → Setup Woodland Scene` |
 
-**Package:** `Lanternvale_Starter.unitypackage` — 27.3 KB, 14 assets.
-
-**One menu click builds:** Player (capsule + controller + facing + health), Body,
-Main Camera (third-person), Directional Light, Terrain, Pet, 2 Training Dummies,
-DayNightCycle, DebugHud.
+**Scene:** `Assets/Scenes/Lanternvale.unity` — the active build scene. Contains Player
+(facing, combat, abilities, lantern, health), Main Camera (third-person), Terrain
+(woodland), KapreTree, UI (discovery log + ability bar), TrainingDummy, BungisngisZone.
 
 ### What the earlier project got wrong, and this reset fixed
 
@@ -834,6 +839,8 @@ friction — FishNet, sync, inventory, building, 10 biomes, 7 creatures — was 
 anything worked.
 
 **The reset rule: add one layer at a time, and verify it in Play mode before the next.**
+This is what steps 4–7 follow: ability → slot framework → bar UI → suppression zone,
+each verified in Play before the next.
 
 ---
 
@@ -841,8 +848,8 @@ anything worked.
 
 | Step | What | Status |
 |---|---|---|
-| **0** | Capsule moves, camera follows, pet fights | ✅ **done** |
-| **1** | A lantern on the player: point light + box mesh (`Assets/Movement/Lantern.cs`) | in progress |
+| **0** | Capsule moves, camera follows | ✅ **done** |
+| **1** | A lantern on the player: point light + box mesh + interference state display (`Assets/Movement/Lantern.cs`) | ✅ **done** |
 | **2** | Night and weather: fog density and rain per biome; monsters respond to light and noise | |
 | **3** | Campfire as a safe point: monsters do not enter its radius | |
 
@@ -852,23 +859,25 @@ Each step is verified in Play mode before the next one starts.
 
 | Step | What | Status |
 |---|---|---|
-| **E1** | Terrain zones: forest and meadow, with the meadow's grass colour and gentler hills | in progress (started before step 1 was verified) |
+| **E1** | Terrain zones: forest and meadow, with the meadow's grass colour and gentler hills | ✅ **done** |
 | **E2** | Flora: procedural fir, broadleaf, and snags, placed by the seeded editor tool (seed 4217), about 300–400 trees, forest only. Hand tweaks allowed. | |
 | **E3** | Campfire and path: campfire prop with amber light at the forest edge, plus the path colour | |
 | **E4** | Rocks and bushes. Kapre's tree moved into the clearing. | |
-| **4** | One hard-coded ability on one key, with a cooldown | |
-| **5** | `AbilitySlot` struct with `SlotState` | |
-| **6** | An 8-slot ability bar UI reading `SlotState` | |
-| **7** | **Bungisngis suppression zone** — a trigger that sets `Disabled` inside it | |
-| **8** | Pet returns after downing; pet revive at fire | ✅ mostly done |
+| **4** | One hard-coded ability on one key, with a cooldown (`PlayerAbilities`, Strike 1/2 + Restore) | ✅ **done** |
+| **5** | `AbilitySlot` struct with `SlotState` (`AbilitySlot.cs`) | ✅ **done** |
+| **6** | An 8-slot ability bar UI reading `SlotState` (`AbilityBarUI.cs`) | ✅ **done** |
+| **7** | **Bungisngis suppression zone** — a trigger that sets `Disabled` inside it (`BungisngisZone.cs`) | ✅ **done** |
+| **8** | Pet returns after downing; pet revive at fire | (pet system not started — `PetFollower` not yet built) |
 | **9** | Two hood prefabs swapped by a key (customisation proof) | |
-| **9b** | `BiomeDefinition` ScriptableObject + woodland values applied to the terrain generator | |
+| **9b** | `BiomeDefinition` ScriptableObject + woodland values applied to the terrain generator | ✅ **done** |
 | **10** | Real ability + boss data in ScriptableObjects | |
 | **11** | FishNet, second player, interference targeting one client | **last** |
 
 **Bungisngis is the cheapest real boss** — its interference is a *region*, not a timer or
 a relationship. One trigger volume, roughly 20 lines. **Step 7 is the first time the
-actual game concept runs.**
+actual game concept runs.** With steps 4–7 done, the game now has a playable combat loop:
+lock on, chain Strike 1, fire the Strike 2 special, heal with Restore, and walk into the
+Bungisngis footprint to watch the ability bar go quiet.
 
 ---
 

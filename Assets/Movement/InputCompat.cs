@@ -146,8 +146,26 @@ public static class InputCompat
     /// <summary>L opens and closes the discovery log.</summary>
     public static bool LogPressed() => PressedThisFrame(Action.Log);
 
+    // ------------------------------------------------------------------
+    //  ABILITIES (§8) — one key per action, no menus in combat
+    // ------------------------------------------------------------------
+    //  J = Strike 1 (light chain) · K = Strike 2 (special) · U = Ward (parry)
+    //  I = Restore (heal) · O = Call. Chosen to sit in the JKL-adjacent right-hand
+    //  cluster so combat keys never collide with movement (WASD), camera (mouse),
+    //  dodge (right click), lock (Tab) or log (L).
+
+    public static bool Strike1Pressed()  => PressedThisFrame(Action.Strike1);
+    public static bool Strike2Pressed()  => PressedThisFrame(Action.Strike2);
+    public static bool WardPressed()     => PressedThisFrame(Action.Ward);
+    public static bool RestorePressed()  => PressedThisFrame(Action.Restore);
+    public static bool CallPressed()     => PressedThisFrame(Action.Call);
+
     private enum Modifier { Shift, Alt, Ctrl, Space, RightMouse, Pet }
-    private enum Action { Jump, LeftClick, Escape, Pet, Lock, Dodge, Log }
+    private enum Action
+    {
+        Jump, LeftClick, Escape, Pet, Lock, Dodge, Log,
+        Strike1, Strike2, Ward, Restore, Call
+    }
 
     private static bool ModifierHeld(string legacyName, Modifier mod)
     {
@@ -198,6 +216,11 @@ public static class InputCompat
             case Action.Pet:       return kb != null && kb.qKey.wasPressedThisFrame;
             case Action.Lock:      return kb != null && kb.tabKey.wasPressedThisFrame;
             case Action.Dodge:     return ms != null && ms.rightButton.wasPressedThisFrame;
+            case Action.Strike1:   return kb != null && kb.jKey.wasPressedThisFrame;
+            case Action.Strike2:   return kb != null && kb.kKey.wasPressedThisFrame;
+            case Action.Ward:      return kb != null && kb.uKey.wasPressedThisFrame;
+            case Action.Restore:   return kb != null && kb.iKey.wasPressedThisFrame;
+            case Action.Call:      return kb != null && kb.oKey.wasPressedThisFrame;
             default: return false;
         }
 #else
@@ -210,6 +233,11 @@ public static class InputCompat
             case Action.Pet:       return Input.GetKeyDown(KeyCode.Q);
             case Action.Lock:      return Input.GetKeyDown(KeyCode.Tab);
             case Action.Dodge:     return Input.GetMouseButtonDown(1);
+            case Action.Strike1:   return Input.GetKeyDown(KeyCode.J);
+            case Action.Strike2:   return Input.GetKeyDown(KeyCode.K);
+            case Action.Ward:      return Input.GetKeyDown(KeyCode.U);
+            case Action.Restore:   return Input.GetKeyDown(KeyCode.I);
+            case Action.Call:      return Input.GetKeyDown(KeyCode.O);
             default: return false;
         }
 #endif

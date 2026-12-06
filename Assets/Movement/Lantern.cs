@@ -36,8 +36,18 @@ public class Lantern : MonoBehaviour
     private static readonly Color FlameColour = new Color(1.000f, 0.702f, 0.278f); // #FFB347
     private static readonly Color MetalColour = new Color(0.216f, 0.196f, 0.169f); // #37322B tarnished iron
 
+    // §13 — lantern interference states. Corruption uses a sick warm colour; the rest
+    // dim or recolour the flame so the player reads the state across the arena.
+    private static readonly Color CorruptColour = new Color(0.80f, 0.45f, 0.10f); // sick orange
+
     private readonly List<Material> materials = new List<Material>();
     private Light flameLight;
+    private Renderer flameRenderer;
+    private Color baseFlameColour;
+    private Color baseLightColour;
+    private float baseIntensity;
+
+    private SlotState _interference = SlotState.Ready;
 
     private void Awake()
     {
@@ -69,6 +79,13 @@ public class Lantern : MonoBehaviour
         // Flame: a small warm box inside the cage.
         Box(root.transform, "Flame", new Vector3(0f, 0.10f, 0f), new Vector3(0.05f, 0.10f, 0.05f), FlameColour);
 
+        // Cache the flame's renderer so SetInterference can recolour it live.
+        Transform flame = root.transform.Find("Flame");
+        if (flame != null)
+        {
+            flameRenderer = flame.GetComponent<Renderer>();
+        }
+
         // The light sits at the flame.
         GameObject lightObj = new GameObject("FlameLight");
         lightObj.transform.SetParent(root.transform, false);
@@ -80,6 +97,71 @@ public class Lantern : MonoBehaviour
         flameLight.intensity = lightIntensity;
         flameLight.range = lightRange;
         flameLight.shadows = LightShadows.None;
+
+        // Remember the steady-state values, so SetInterference can return to them.
+        baseFlameColour = FlameColour;
+        baseLightColour = FlameColour;
+        baseIntensity = lightIntensity;
+    }
+
+    /// <summary>
+    /// Reflect an interference state on the flame (design doc §13). The player reads
+    /// the boss's interference from the lantern itself, without looking at the UI:
+    ///   Disable  — flame gutters, dim
+    ///   Steal    — flame gone, near-black
+    ///   Lock     — flame visible but capped, low
+    ///   Corrupt  — flame burns the wrong, sick colour
+    ///   Ready    — steady warm, as built
+    /// The flame colour is never recolourable by the player (§16); this is the boss
+    /// forcing a state, which is exactly the reading the design wants.
+    /// </summary>
+    public void SetInterference(SlotState state)
+    {
+        _interference = state;
+
+        switch (state)
+        {
+            case SlotState.Disabled:
+                SetFlame(baseFlameColour, 0.35f, 0.35f);
+                break;
+            case SlotState.Stolen:
+                SetFlame(baseFlameColour, 0.05f, 0.05f);
+                break;
+            case SlotState.Locked:
+                SetFlame(baseFlameColour, 0.55f, 0.55f);
+                break;
+            case SlotState.Corrupted:
+                SetFlame(CorruptColour, 1.1f, 1.1f);
+                break;
+            case SlotState.Ready:
+            default:
+                SetFlame(baseFlameColour, baseIntensity, baseIntensity);
+                break;
+        }
+    }
+
+    private void SetFlame(Color colour, float lightIntensity, float flameBrightness)
+    {
+        if (flameLight != null)
+        {
+            flameLight.color = colour;
+            flameLight.intensity = lightIntensity;
+        }
+
+        if (flameRenderer != null)
+        {
+            flameRenderer.material.color = ColourWithBrightness(baseFlameColour, flameBrightness);
+        }
+    }
+
+    /// <summary>Scale a colour's brightness by a multiplier, keeping its hue.</summary>
+    private static Color ColourWithBrightness(Color base, float scale)
+    {
+        return new Color(
+            Mathf.Clamp01(base.r * scale),
+            Mathf.Clamp01(base.g * scale),
+            Mathf.Clamp01(base.b * scale),
+            base.a);
     }
 
     /// <summary>Creates one flat-coloured box, with no collider, so it never blocks the player.</summary>
