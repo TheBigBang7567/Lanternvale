@@ -155,13 +155,13 @@ public class Lantern : MonoBehaviour
     }
 
     /// <summary>Scale a colour's brightness by a multiplier, keeping its hue.</summary>
-    private static Color ColourWithBrightness(Color base, float scale)
+    private static Color ColourWithBrightness(Color baseColour, float scale)
     {
         return new Color(
-            Mathf.Clamp01(base.r * scale),
-            Mathf.Clamp01(base.g * scale),
-            Mathf.Clamp01(base.b * scale),
-            base.a);
+            Mathf.Clamp01(baseColour.r * scale),
+            Mathf.Clamp01(baseColour.g * scale),
+            Mathf.Clamp01(baseColour.b * scale),
+            baseColour.a);
     }
 
     /// <summary>Creates one flat-coloured box, with no collider, so it never blocks the player.</summary>
