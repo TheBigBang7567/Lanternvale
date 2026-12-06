@@ -277,7 +277,7 @@ public class PlayerAbilities : MonoBehaviour
 
         // FindObjectsByType (not FindAnyObjectByType) returns the full array;
         // FindAnyObjectByType returns only the first match.
-        Health[] enemies = FindObjectsByType<Health>(FindObjectsSortMode.None);
+        Health[] enemies = FindObjectsByType<Health>();
         if (enemies == null || enemies.Length == 0) return null;
 
         Health best = null;
