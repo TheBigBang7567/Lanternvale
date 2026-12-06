@@ -3,7 +3,9 @@ using UnityEngine;
 /// <summary>
 /// A volume of canopy shade. Shade blocks day regen (design doc §4, §20.2).
 ///
-/// Nothing reads it yet. The oil system will call Contains(position) in a later step.
+/// Nothing reads it yet. The day/night and campfire systems will call Contains(position)
+/// in later build steps. Shade is atmosphere, not a cost — it changes what you see,
+/// not what you have (§4).
 ///
 /// SETUP
 ///   Add to any GameObject. It adds a box trigger, which you can resize in the Inspector.
