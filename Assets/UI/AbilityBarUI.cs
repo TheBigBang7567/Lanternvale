@@ -177,7 +177,9 @@ public class AbilityBarUI : MonoBehaviour
         string text = slot.displayName;
         if (slot.state == SlotState.Disabled || slot.state == SlotState.Locked)
         {
-            text += "\n" + slot.remaining.ToString("0.0") + "s";
+            // Duration 0 = indefinite interference (a place, not a timer — §9.2).
+            // Show a distinct marker instead of a misleading "0.0s".
+            text += "\n" + (slot.total > 0f ? slot.remaining.ToString("0.0") + "s" : "∞");
         }
         view.label.text = text;
         view.label.color = slot.state == SlotState.Ready ? TextBright : TextMuted;
