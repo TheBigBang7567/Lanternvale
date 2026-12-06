@@ -75,6 +75,7 @@ public class WoodlandGround : MonoBehaviour
         }
         tex.SetPixels(pixels);
         tex.Apply(false, true);
+        groundTexture = tex;
 
         TerrainLayer layer = new TerrainLayer
         {
