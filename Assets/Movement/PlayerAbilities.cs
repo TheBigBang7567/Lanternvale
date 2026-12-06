@@ -54,7 +54,7 @@ public class PlayerAbilities : MonoBehaviour
     //  events — the bar UI and lantern subscribe to these
     // ------------------------------------------------------------------
 
-    /// <summary>Fired whenever any slot changes state or cooldown. Carries the slot index.</summary>
+    /// <summary>Fired whenever any slot changes state or cooldown. Carries the slot index, or -1 if all changed.</summary>
     public event System.Action<int> SlotsChanged;
 
     // ------------------------------------------------------------------
@@ -175,7 +175,7 @@ public class PlayerAbilities : MonoBehaviour
         _chainTimer = chainWindow;
 
         slot.StartCooldown();
-        Broadcast();
+        Broadcast(Strike1Index);
 
         if (logStateChanges) Debug.Log("[Abilities] Strike 1 (" + _chainCount + "/3)");
     }
@@ -199,7 +199,7 @@ public class PlayerAbilities : MonoBehaviour
         _chainTimer = 0f;
 
         slot.StartCooldown();
-        Broadcast();
+        Broadcast(Strike2Index);
 
         if (logStateChanges) Debug.Log("[Abilities] Strike 2 special.");
     }
@@ -216,7 +216,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         slot.StartCooldown();
-        Broadcast();
+        Broadcast(RestoreIndex);
 
         if (logStateChanges) Debug.Log("[Abilities] Restore.");
     }
@@ -228,11 +228,13 @@ public class PlayerAbilities : MonoBehaviour
     /// </summary>
     private void UseWard()
     {
-        var slot = slots[4];
+        int index = IndexOf(AbilityKind.Ward);
+        if (index < 0) return;
+        var slot = slots[index];
         if (!slot.IsUsable) return;
 
         slot.StartCooldown();
-        Broadcast();
+        Broadcast(index);
 
         if (logStateChanges) Debug.Log("[Abilities] Ward raised.");
     }
@@ -240,11 +242,13 @@ public class PlayerAbilities : MonoBehaviour
     /// <summary>Call: rare and decisive. Placeholder until the pet / call system exists.</summary>
     private void UseCall()
     {
-        var slot = slots[6];
+        int index = IndexOf(AbilityKind.Call);
+        if (index < 0) return;
+        var slot = slots[index];
         if (!slot.IsUsable) return;
 
         slot.StartCooldown();
-        Broadcast();
+        Broadcast(index);
 
         if (logStateChanges) Debug.Log("[Abilities] Call.");
     }
@@ -323,7 +327,7 @@ public class PlayerAbilities : MonoBehaviour
         }
 
         slot.ApplyInterference(state, duration, owner);
-        Broadcast();
+        Broadcast(index);
 
         if (logStateChanges)
             Debug.Log("[Abilities] " + kind + " -> " + state + " for " + duration + "s");
@@ -353,7 +357,7 @@ public class PlayerAbilities : MonoBehaviour
         if (index < 0) return;
 
         slots[index].ClearInterference();
-        Broadcast();
+        Broadcast(index);
     }
 
     /// <summary>Clear every interference at once — called on boss death.</summary>
@@ -366,7 +370,7 @@ public class PlayerAbilities : MonoBehaviour
                 slots[i].ClearInterference();
             }
         }
-        Broadcast();
+        Broadcast(-1);   // -1 = all slots changed
     }
 
     /// <summary>Index of a slot by kind, or -1.</summary>
@@ -407,10 +411,10 @@ public class PlayerAbilities : MonoBehaviour
         _lantern.SetInterference(worst);
     }
 
-    /// <summary>Fire the change event and re-sync the lantern.</summary>
-    private void Broadcast()
+    /// <summary>Fire the change event (with the changed slot index) and re-sync the lantern.</summary>
+    private void Broadcast(int slotIndex)
     {
-        SlotsChanged?.Invoke(0);
+        SlotsChanged?.Invoke(slotIndex);
         SyncLantern();
     }
 }
