@@ -64,10 +64,14 @@ public class TrainingDummy : MonoBehaviour
 
     private void BuildBody()
     {
-        // Ensure we have a collider so lock-on's OverlapSphere and line-of-sight work.
+        // Build the collider at runtime, sized to the dummy, so lock-on's OverlapSphere
+        // and line-of-sight work. Sized to the body rather than left at the 1×1×1 default
+        // a plain AddComponent<BoxCollider>() would produce.
         if (GetComponent<Collider>() == null)
         {
-            gameObject.AddComponent<BoxCollider>();
+            var box = gameObject.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, height * 0.5f, 0f);
+            box.size = new Vector3(width, height, width);
         }
 
         if (GetComponent<Renderer>() == null)

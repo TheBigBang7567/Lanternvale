@@ -9,8 +9,8 @@ using UnityEngine;
 /// The step itself is the mechanic; the giant is just the shape that carries it.
 ///
 /// HOW IT WORKS
-///   · A trigger collider marks the footprint. The player entering it suppresses
-///     their slots; leaving it restores them.
+///   · A sphere trigger — built at runtime in Awake, like the rest of the zone — marks
+///     the footprint. The player entering it suppresses their slots; leaving restores.
 ///   · Suppression targets the <see cref="PlayerAbilities"/> directly through the
 ///     <c>Interfere(PlayerFacing, ...)</c> signature (§7.6), so co-op needs no change.
 ///   · It suppresses EVERY slot the player owns — that is the point of Bungisngis.
@@ -18,13 +18,23 @@ using UnityEngine;
 ///     <see cref="PlayerAbilities.Interfere"/>: if the last usable slot would be
 ///     suppressed, the call is refused, so the player is never fully stripped.
 ///
+/// The collider is built at runtime rather than placed in the scene, for the same
+/// reason the tree, the lantern and the dummy body are: the zone's shape is data
+/// driven, and a hand-placed collider would drift out of sync with the footprint.
+///
 /// SETUP
-///   Add to any GameObject. It adds a sphere trigger you can size in the Inspector.
-///   Press Play, walk into the zone, and watch the ability bar go quiet.
+///   Add this component to any empty GameObject and press Play. It adds its own
+///   sphere trigger, sized by the fields below.
 /// </summary>
-[RequireComponent(typeof(Collider))]
 public class BungisngisZone : MonoBehaviour
 {
+    [Header("Footprint")]
+    [Tooltip("Radius of the suppression footprint, in metres.")]
+    public float footprintRadius = 5f;
+
+    [Tooltip("Height of the footprint centre above the ground, in metres.")]
+    public float footprintHeight = 2.5f;
+
     [Header("Suppression")]
     [Tooltip("How long suppression lasts once the player is inside. 0 = stays suppressed " +
              "while inside (the Bungisngis 'place', not a timer). Re-applied each frame inside.")]
@@ -33,14 +43,18 @@ public class BungisngisZone : MonoBehaviour
     [Tooltip("Report slot changes to the console.")]
     public bool logChanges = true;
 
-    private Collider _collider;
+    private SphereCollider _collider;
     private PlayerAbilities _abilities;
     private bool _inside;
 
     private void Awake()
     {
-        _collider = GetComponent<Collider>();
+        // Build the footprint trigger at runtime. No hand-placed collider in the scene,
+        // so there is no serialized type to mismatch.
+        _collider = gameObject.AddComponent<SphereCollider>();
         _collider.isTrigger = true;
+        _collider.radius = footprintRadius;
+        _collider.center = new Vector3(0f, footprintHeight, 0f);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -102,10 +116,13 @@ public class BungisngisZone : MonoBehaviour
     private void OnDrawGizmosSelected()
     {
         // The footprint, so the zone is readable in the Scene view before Play.
+        // Drawn from the collider's actual centre so it matches the trigger exactly.
+        Vector3 centre = transform.position + Vector3.up * footprintHeight;
+
         Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.25f);
-        Gizmos.DrawSphere(transform.position, _collider != null ? _collider.bounds.extents.x : 5f);
+        Gizmos.DrawSphere(centre, footprintRadius);
 
         Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.5f);
-        Gizmos.DrawWireSphere(transform.position, _collider != null ? _collider.bounds.extents.x : 5f);
+        Gizmos.DrawWireSphere(centre, footprintRadius);
     }
 }
